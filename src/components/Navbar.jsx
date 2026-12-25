@@ -61,8 +61,8 @@ export default function Navbar({ isLight, onToggleTheme }) {
         transition={{ duration: 0.55, ease: "easeOut" }}
       >
         {/* ১. লোগো ও ডেভেলপারের নাম */}
-        <a href="#home" className="flex items-center gap-3" aria-label="Portfolio home">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-mint via-cyan-400 to-amber text-base font-black text-ink shadow-glow">
+        <a href="#home" className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3" aria-label="Portfolio home">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-mint via-cyan-400 to-amber text-base font-black text-ink shadow-glow">
             A
           </span>
           <span className="min-w-0">
@@ -76,7 +76,7 @@ export default function Navbar({ isLight, onToggleTheme }) {
         </a>
 
         {/* ২. ডেক্সটপ মেনু লিংকসমূহ (Sliding Active Pill) */}
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden items-center gap-0.5 xl:gap-1 lg:flex">
           {navItems.map((item) => {
             const isActive = activeSection === item.href;
             return (
@@ -84,7 +84,7 @@ export default function Navbar({ isLight, onToggleTheme }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setActiveSection(item.href)}
-                className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                className={`relative whitespace-nowrap rounded-full px-2.5 xl:px-4 py-2 text-xs xl:text-sm font-medium transition-colors ${
                   isActive
                     ? "text-white light:text-slate-950 font-semibold"
                     : "text-white/62 hover:text-white light:text-slate-600 light:hover:text-slate-950"
@@ -104,14 +104,14 @@ export default function Navbar({ isLight, onToggleTheme }) {
         </div>
 
         {/* ৩. ডানদিকের অ্যাকশন বাটন (থিম সুইচ, হায়ার মি, মোবাইল টগল) */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {/* থিম পরিবর্তন বাটন (44x44px টাচ টার্গেট) */}
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label="Toggle theme"
             title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
-            className="grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition hover:border-amber/40 hover:text-amber light:border-slate-200 light:bg-white light:text-slate-700"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition hover:border-amber/40 hover:text-amber light:border-slate-200 light:bg-white light:text-slate-700"
           >
             {isLight ? <FiMoon /> : <FiSun />}
           </button>
@@ -119,7 +119,7 @@ export default function Navbar({ isLight, onToggleTheme }) {
           {/* Hire Me বাটন */}
           <a
             href="#contact"
-            className="hidden rounded-full bg-white px-4 py-2 text-sm font-extrabold text-ink transition hover:-translate-y-0.5 hover:bg-mint sm:inline-flex light:bg-slate-900 light:text-white light:hover:bg-teal-600 light:shadow-sm"
+            className="hidden shrink-0 whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-extrabold text-ink transition hover:-translate-y-0.5 hover:bg-mint sm:inline-flex light:bg-slate-900 light:text-white light:hover:bg-teal-600 light:shadow-sm"
           >
             Hire Me
           </a>

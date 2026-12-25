@@ -17,6 +17,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   FiAlertCircle,
@@ -151,11 +152,13 @@ export default function Projects() {
         </div>
 
         {/* ========================================================= */}
-        {/* রিকোয়ারমেন্ট ৯ অনুযায়ী প্রজেক্ট ডিটেইলস মোডাল (Details Modal) */}
+        {/* রিকোয়ারমেন্ট ৯ অনুযায়ী প্রজেক্ট ডিটেইলস মোডাল (Portal দিয়ে body-তে রেন্ডার যাতে Navbar-এর নিচে না চাপা পড়ে) */}
         {/* ========================================================= */}
-        <AnimatePresence>
-          {selectedProject && (
-            <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        {typeof document !== "undefined" &&
+          createPortal(
+            <AnimatePresence>
+              {selectedProject && (
+                <div className="fixed inset-0 z-[120] flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto">
               {/* ব্যাকড্রপ ব্লার */}
               <motion.div
                 className="fixed inset-0 bg-[#050816]/85 backdrop-blur-md"
@@ -288,7 +291,9 @@ export default function Projects() {
               </motion.div>
             </div>
           )}
-        </AnimatePresence>
+        </AnimatePresence>,
+            document.body
+          )}
       </div>
     </section>
   );
