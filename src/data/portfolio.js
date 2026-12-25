@@ -42,7 +42,7 @@ export const developer = {
   linkedin: "https://www.linkedin.com/in/alif26/",            // লিঙ্কডইন প্রোফাইল লিংক
   facebook: "https://facebook.com/coderalif",                 // ফেসবুক প্রোফাইল লিংক
   resumeUrl: "/resume.pdf",                                   // public/resume.pdf ফাইল থেকে ডাউনলোড হবে
-  resumeDriveUrl: "https://docs.google.com/document/d/1TykSg7Z-SRLq5LYDvlHUWmHy5IKIle9W/edit?usp=sharing&ouid=116568065231193278254&rtpof=true&sd=true", // গুগল ড্রাইভ / ডকস রিজিউমি ভিউ লিংক
+  resumeDriveUrl: "https://drive.google.com/file/d/1ivEA4Z_6Nh6RgY7LrXA5P7UUYPUE7xvl/view?usp=sharing", // গুগল ড্রাইভ রিজিউমি ভিউ লিংক
 };
 
 // ==============================================================================

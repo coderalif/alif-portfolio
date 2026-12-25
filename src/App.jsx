@@ -12,7 +12,15 @@
  */
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useScroll,
+  useSpring,
+} from "framer-motion";
 import {
   FiArrowUp,
   FiGithub,
@@ -44,8 +52,14 @@ const socialLinks = [
 
 export default function App() {
   const [loading, setLoading] = useState(true);
-  const [progress, setProgress] = useState(0);
   const [showTop, setShowTop] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
   // থিম স্টেট (ইউজার আগেরবার লাইট নাকি ডার্ক রেখেছিল তা ব্রাউজারের localStorage থেকে পড়া)
   const [isLight, setIsLight] = useState(() => {
@@ -74,13 +88,10 @@ export default function App() {
     }
   }, [isLight]);
 
-  // স্ক্রল প্রগ্রেস বার ও ব্যাক-টু-টপ বাটন ভিজিবিলিটি ক্যালকুলেশন
+  // ব্যাক-টু-টপ বাটন ভিজিবিলিটি ক্যালকুলেশন
   useEffect(() => {
     const onScroll = () => {
-      const scrollTop = window.scrollY;
-      const height = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(height > 0 ? (scrollTop / height) * 100 : 0);
-      setShowTop(scrollTop > 600);
+      setShowTop(window.scrollY > 600);
     };
 
     onScroll();
@@ -89,19 +100,20 @@ export default function App() {
   }, []);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       {/* ১. ইনিশিয়াল ইন্ট্রো লোডিং স্ক্রিন */}
       <AnimatePresence>{loading && <LoadingScreen />}</AnimatePresence>
 
-      {/* ২. টপ স্ক্রল প্রগ্রেস ইন্ডিকেটর */}
-      <div
-        className="fixed left-0 top-0 z-[80] h-1 bg-gradient-to-r from-mint via-amber to-rose"
-        style={{ width: `${progress}%` }}
+      {/* ২. স্প্রিং-স্মুথ টপ স্ক্রল প্রগ্রেস ইন্ডিকেটর */}
+      <motion.div
+        className="fixed left-0 top-0 z-[80] h-1 w-full origin-left bg-gradient-to-r from-mint via-amber to-rose"
+        style={{ scaleX: smoothProgress }}
       />
 
       {/* ৩. মূল কন্টেইনার */}
       <div className="min-h-screen overflow-x-hidden bg-[#050816] text-white transition-colors duration-500 light:bg-[#f8fafc] light:text-slate-900">
         <SiteBackdrop />
+        <CursorSpotlight isLight={isLight} />
         <Navbar isLight={isLight} onToggleTheme={() => setIsLight((value) => !value)} />
         
         {/* প্রধান সেকশনসমূহ */}
@@ -135,43 +147,97 @@ export default function App() {
           )}
         </AnimatePresence>
       </div>
-    </>
+    </MotionConfig>
   );
 }
 
-// লোডিং অ্যানিমেশন স্ক্রিন
+// সিনেম্যাটিক লোডিং কার্টেইন স্ক্রিন
 function LoadingScreen() {
   return (
     <motion.div
       className="fixed inset-0 z-[100] grid place-items-center bg-[#050816]"
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.4 } }}
+      initial={{ y: 0, opacity: 1 }}
+      exit={{
+        y: "-100%",
+        transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+      }}
     >
       <div className="text-center">
         <motion.div
-          className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl border border-white/15 bg-white/10 text-2xl font-black text-mint shadow-glow"
-          animate={{ rotate: [0, 8, -8, 0], scale: [1, 1.08, 1] }}
-          transition={{ duration: 1.1, repeat: Infinity }}
+          className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl border border-mint/30 bg-white/10 text-2xl font-black text-mint shadow-glow"
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: [0.95, 1.06, 1], rotate: [0, 6, -6, 0], opacity: 1 }}
+          transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
         >
           A
         </motion.div>
-        <p className="text-xs font-bold uppercase tracking-[0.28em] text-white/60">
-          Loading {developer.name}&apos;s Portfolio
+        <p className="text-xs font-bold uppercase tracking-[0.28em] text-white/65">
+          {developer.name}
         </p>
+        <div className="mx-auto mt-4 h-0.5 w-36 overflow-hidden rounded-full bg-white/10">
+          <motion.div
+            className="h-full w-full origin-left bg-gradient-to-r from-mint via-amber to-rose"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </div>
       </div>
     </motion.div>
   );
 }
 
-// ব্যাকগ্রাউন্ড গ্রিড ও অ্যাম্বিয়েন্ট গ্লো
+// ডেস্কটপ মাউস কার্সর স্পটলাইট (জিরো রি-রেন্ডার, GPU স্প্রিং ট্র্যাকিং)
+function CursorSpotlight({ isLight }) {
+  const mouseX = useMotionValue(-400);
+  const mouseY = useMotionValue(-400);
+  const smoothX = useSpring(mouseX, { stiffness: 140, damping: 24 });
+  const smoothY = useSpring(mouseY, { stiffness: 140, damping: 24 });
+
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches) return undefined;
+    const onMove = (e) => {
+      mouseX.set(e.clientX);
+      mouseY.set(e.clientY);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [mouseX, mouseY]);
+
+  const background = useMotionTemplate`radial-gradient(520px circle at ${smoothX}px ${smoothY}px, ${
+    isLight ? "rgba(13, 148, 136, 0.08)" : "rgba(45, 212, 191, 0.09)"
+  }, transparent 75%)`;
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-0 hidden md:block"
+      style={{ background }}
+    />
+  );
+}
+
+// ব্যাকগ্রাউন্ড গ্রিড ও লিভিং অ্যাম্বিয়েন্ট অরা গ্লো
 function SiteBackdrop() {
   return (
-    <div className="pointer-events-none fixed inset-0 z-0">
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <div className="absolute inset-0 bg-hero-grid bg-[length:44px_44px] opacity-40 light:hidden" />
       <div className="absolute inset-0 bg-hero-grid-light bg-[length:44px_44px] hidden light:block opacity-100" />
-      <div className="absolute left-1/2 top-[-20rem] h-[45rem] w-[45rem] -translate-x-1/2 rounded-full bg-mint/10 blur-[120px] light:bg-teal-400/20" />
-      <div className="absolute bottom-[-20rem] right-[-10rem] h-[45rem] w-[45rem] rounded-full bg-rose/10 blur-[130px] light:bg-sky-400/20" />
-      <div className="absolute top-[40%] left-[-15rem] h-[35rem] w-[35rem] rounded-full bg-amber/5 blur-[120px] light:bg-amber-300/15" />
+      <motion.div
+        className="absolute left-1/2 top-[-20rem] h-[45rem] w-[45rem] -translate-x-1/2 rounded-full bg-mint/10 blur-[120px] light:bg-teal-400/20"
+        animate={{ scale: [1, 1.08, 1], y: [0, 24, 0] }}
+        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute bottom-[-20rem] right-[-10rem] h-[45rem] w-[45rem] rounded-full bg-rose/10 blur-[130px] light:bg-sky-400/20"
+        animate={{ scale: [1, 1.1, 1], x: [0, -28, 0] }}
+        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute top-[40%] left-[-15rem] h-[35rem] w-[35rem] rounded-full bg-amber/5 blur-[120px] light:bg-amber-300/15"
+        animate={{ scale: [1, 1.12, 1], y: [0, -24, 0] }}
+        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+      />
     </div>
   );
 }

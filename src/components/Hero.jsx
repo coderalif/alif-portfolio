@@ -25,6 +25,28 @@ import { FaFacebook, FaGoogleDrive, FaWhatsapp } from "react-icons/fa6";
 import AnimatedCounter from "./AnimatedCounter.jsx";
 import { developer, stats } from "../data/portfolio.js";
 
+const easeOutExpo = [0.22, 1, 0.36, 1];
+
+const heroContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.15,
+    },
+  },
+};
+
+const heroItem = {
+  hidden: { opacity: 0, y: 22 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.65, ease: easeOutExpo },
+  },
+};
+
 export default function Hero() {
   // ১. টাইপিং অ্যানিমেশনের টাইটেল তালিকা
   const phrases = useMemo(
@@ -68,34 +90,56 @@ export default function Hero() {
         {/* ========================================================= */}
         {/* বাম দিকের কলাম: ইন্ট্রো, ডেজিগনেশন, অ্যাকশন বাটন ও সোশ্যাল */}
         {/* ========================================================= */}
-        <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
+        <motion.div variants={heroContainer} initial="hidden" animate="visible">
           {/* কাজের জন্য অ্যাভেইলেবিলিটি ব্যাজ */}
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-mint/30 bg-mint/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-mint backdrop-blur-xl light:border-teal-200 light:bg-teal-50 light:text-teal-800 light:shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-mint shadow-[0_0_18px_rgba(45,212,191,.9)] light:bg-teal-500" />
+          <motion.div
+            variants={heroItem}
+            className="mb-5 inline-flex items-center gap-2 rounded-full border border-mint/30 bg-mint/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-mint backdrop-blur-xl light:border-teal-200 light:bg-teal-50 light:text-teal-800 light:shadow-sm"
+          >
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint opacity-75 light:bg-teal-500" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-mint shadow-[0_0_18px_rgba(45,212,191,.9)] light:bg-teal-500" />
+            </span>
             Available for Full Stack Opportunities
-          </div>
+          </motion.div>
 
-          <p className="text-lg font-bold text-white/70 light:text-slate-600">
+          <motion.p variants={heroItem} className="text-lg font-bold text-white/70 light:text-slate-600">
             Hello, I am <span className="text-white light:text-slate-900 font-black">{developer.name}</span>
-          </p>
+          </motion.p>
 
-          <h1 className="mt-2 max-w-4xl text-3xl font-black leading-[1.08] tracking-tight text-white light:text-slate-900 sm:text-5xl lg:text-6xl">
-            Building modern web apps with clean code and high performance.
-          </h1>
+          <motion.h1
+            variants={heroItem}
+            className="mt-2 max-w-4xl text-3xl font-black leading-[1.08] tracking-tight text-white light:text-slate-900 sm:text-5xl lg:text-6xl"
+          >
+            Building modern web apps with{" "}
+            <span className="bg-gradient-to-r from-mint via-teal-200 to-amber bg-clip-text text-transparent light:from-teal-600 light:via-emerald-500 light:to-amber-600">
+              clean code
+            </span>{" "}
+            and high performance.
+          </motion.h1>
 
           {/* ডায়নামিক টাইপিং অ্যানিমেশন */}
-          <div className="mt-4 min-h-9 text-xl font-extrabold text-mint sm:text-2xl light:text-teal-600">
+          <motion.div
+            variants={heroItem}
+            className="mt-4 min-h-9 text-xl font-extrabold text-mint sm:text-2xl light:text-teal-600"
+          >
             <span>{text}</span>
             <span className="ml-1 inline-block h-6 w-[3px] translate-y-1 bg-amber animate-blink" />
-          </div>
+          </motion.div>
 
-          <p className="mt-5 max-w-2xl text-base leading-8 text-white/65 light:text-slate-600 sm:text-lg">
+          <motion.p
+            variants={heroItem}
+            className="mt-5 max-w-2xl text-base leading-8 text-white/65 light:text-slate-600 sm:text-lg"
+          >
             A passionate {developer.designation} based in {developer.location}. I specialize in crafting
             responsive React frontends, robust Node.js REST APIs, and scalable MongoDB/MySQL backends.
-          </p>
+          </motion.p>
 
           {/* অ্যাকশন বাটনসমূহ (Hire Me, Download Resume, View Projects) */}
-          <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+          <motion.div
+            variants={heroItem}
+            className="mt-8 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3"
+          >
             <a
               href="#contact"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-mint px-6 text-sm font-extrabold text-[#050816] shadow-glow transition hover:-translate-y-0.5 hover:bg-white light:bg-slate-900 light:text-white light:hover:bg-teal-600 light:shadow-md"
@@ -130,10 +174,10 @@ export default function Hero() {
             >
               View Projects
             </a>
-          </div>
+          </motion.div>
 
           {/* Requirement 4: সোশ্যাল মিডিয়া লিংকসমূহ */}
-          <div className="mt-8 flex flex-wrap items-center gap-3 text-sm">
+          <motion.div variants={heroItem} className="mt-8 flex flex-wrap items-center gap-3 text-sm">
             <span className="text-xs font-bold uppercase tracking-wider text-white/40 light:text-slate-400">
               Connect:
             </span>
@@ -173,14 +217,14 @@ export default function Hero() {
             >
               <FaFacebook className="text-[#1877F2]" /> Facebook
             </a>
-          </div>
+          </motion.div>
 
           {/* লাইভ কাউন্টার স্ট্যাটস */}
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+          <motion.div variants={heroItem} className="mt-10 grid gap-4 sm:grid-cols-3">
             {stats.map((item) => (
               <AnimatedCounter key={item.label} {...item} />
             ))}
-          </div>
+          </motion.div>
         </motion.div>
 
         {/* ========================================================= */}
@@ -188,18 +232,26 @@ export default function Hero() {
         {/* ========================================================= */}
         <motion.div
           className="relative mx-auto w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[480px]"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.75, delay: 0.15 }}
+          initial={{ opacity: 0, scale: 0.92, y: 24 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.85, delay: 0.2, ease: easeOutExpo }}
         >
-          {/* গ্লো ইফেক্ট */}
-          <div className="absolute -inset-5 rounded-[2.5rem] bg-gradient-to-br from-mint/25 via-transparent to-rose/25 blur-2xl" />
+          {/* অ্যানিমেটেড অরা গ্লো ইফেক্ট */}
+          <motion.div
+            className="absolute -inset-5 rounded-[2.5rem] bg-gradient-to-br from-mint/25 via-transparent to-rose/25 blur-2xl"
+            animate={{ opacity: [0.65, 1, 0.65], scale: [0.98, 1.03, 0.98] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          />
           
           {/* পোর্ট্রেট কার্ড */}
-          <div className="relative overflow-hidden rounded-[2.5rem] border border-white/15 bg-white/[0.06] p-3.5 shadow-premium backdrop-blur-2xl light:border-slate-200 light:bg-white sm:p-4">
+          <motion.div
+            whileHover={{ y: -6 }}
+            transition={{ type: "spring", stiffness: 260, damping: 20 }}
+            className="group relative overflow-hidden rounded-[2.5rem] border border-white/15 bg-white/[0.06] p-3.5 shadow-premium backdrop-blur-2xl light:border-slate-200 light:bg-white sm:p-4"
+          >
             <div className="relative overflow-hidden rounded-[2rem] bg-[#0b1220]">
               <img
-                className="aspect-[4/5] w-full object-cover object-[center_60%] transition duration-500"
+                className="aspect-[4/5] w-full object-cover object-[center_60%] transition duration-700 group-hover:scale-105"
                 src="/profile/alif-profile.jpg"
                 alt={`${developer.name} - Professional Full Stack Developer`}
                 onError={(event) => {
@@ -217,19 +269,27 @@ export default function Hero() {
                 </p>
               </div>
             </div>
-          </div>
+          </motion.div>
 
-          {/* ব্যাজ ১: এক্সপার্টিজ */}
-          <div className="absolute -left-4 top-10 hidden rounded-2xl border border-white/12 bg-[#07101f]/90 p-4 shadow-premium backdrop-blur-xl light:border-slate-200/90 light:bg-white/95 light:shadow-xl md:block">
+          {/* ব্যাজ ১: এক্সপার্টিজ (ফ্লোটিং প্যারালাক্স) */}
+          <motion.div
+            animate={{ y: [-6, 6, -6] }}
+            transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -left-4 top-10 hidden rounded-2xl border border-white/12 bg-[#07101f]/90 p-4 shadow-premium backdrop-blur-xl light:border-slate-200/90 light:bg-white/95 light:shadow-xl md:block"
+          >
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-mint light:text-teal-700">Expertise</p>
             <p className="mt-1 text-sm font-bold text-white light:text-slate-900">MERN Stack Apps</p>
-          </div>
+          </motion.div>
 
-          {/* ব্যাজ ২: এডুকেশন */}
-          <div className="absolute -right-4 bottom-14 hidden rounded-2xl border border-white/12 bg-[#07101f]/90 p-4 shadow-premium backdrop-blur-xl light:border-slate-200/90 light:bg-white/95 light:shadow-xl md:block">
+          {/* ব্যাজ ২: এডুকেশন (ফ্লোটিং প্যারালাক্স) */}
+          <motion.div
+            animate={{ y: [6, -6, 6] }}
+            transition={{ duration: 5.4, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -right-4 bottom-14 hidden rounded-2xl border border-white/12 bg-[#07101f]/90 p-4 shadow-premium backdrop-blur-xl light:border-slate-200/90 light:bg-white/95 light:shadow-xl md:block"
+          >
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-mint light:text-teal-700">Education</p>
             <p className="mt-1 text-sm font-bold text-white light:text-slate-900">Kurigram Polytechnic</p>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

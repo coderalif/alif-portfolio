@@ -11,17 +11,19 @@
  * ==============================================================================
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   FiAlertCircle,
   FiCheckCircle,
   FiGithub,
   FiLinkedin,
+  FiLoader,
   FiMail,
   FiMapPin,
   FiPhone,
   FiSend,
+  FiZap,
 } from "react-icons/fi";
 import { FaGoogleDrive, FaWhatsapp } from "react-icons/fa6";
 import { developer } from "../data/portfolio.js";
@@ -80,6 +82,14 @@ const contactChannels = [
 export default function Contact() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(null);
+  const warmedUpRef = useRef(false);
+
+  // ফর্মে ফোকাস করার সাথে সাথেই Vercel Serverless Function ওয়ার্ম-আপ করা (Zero Cold Start)
+  const warmUpApi = () => {
+    if (warmedUpRef.current) return;
+    warmedUpRef.current = true;
+    fetch("/api/contact", { method: "GET" }).catch(() => {});
+  };
 
   // ফর্ম সাবমিট হ্যান্ডলার (Vercel Serverless Function /api/contact কল করে)
   const onSubmit = async (event) => {
@@ -87,45 +97,60 @@ export default function Contact() {
     setLoading(true);
     setStatus(null);
 
+    const startedAt = performance.now();
     const form = event.currentTarget;
     const formData = new FormData(form);
     const payload = {
-      name: formData.get("name"),
-      email: formData.get("email"),
-      subject: formData.get("subject"),
-      message: formData.get("message"),
+      name: String(formData.get("name") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      subject: String(formData.get("subject") || "").trim(),
+      message: String(formData.get("message") || "").trim(),
     };
+
+    const whatsappText = encodeURIComponent(
+      `Hello Alif! I just sent a message from your portfolio.\n\nName: ${payload.name}\nSubject: ${payload.subject}\nMessage: ${payload.message}`
+    );
+    const whatsappQuickUrl = `${developer.whatsappLink}?text=${whatsappText}`;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
 
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
 
       const data = await response.json().catch(() => ({}));
+      const elapsedSec = ((performance.now() - startedAt) / 1000).toFixed(2);
 
       if (response.ok && data.success) {
         setStatus({
           type: "success",
+          elapsed: elapsedSec,
           message: data.message || "Thank you! Your message has been sent directly to Md Alif Hosen.",
+          whatsappUrl: whatsappQuickUrl,
         });
         form.reset();
       } else {
         throw new Error(data.message || "Server delivery failed.");
       }
     } catch (err) {
-      // নেটওয়ার্ক ফেইলিউর হলে অটোমেটিক মেইল অ্যাপ দিয়ে ওপেন হওয়ার ফলব্যাক
+      // নেটওয়ার্ক ফেইলিউর বা টাইমআউট হলে মেইল অ্যাপ ও হোয়াটসঅ্যাপ ফলব্যাক
       const subject = encodeURIComponent(payload.subject || `Inquiry from ${payload.name}`);
       const body = encodeURIComponent(
         `Hello Alif,\n\n${payload.message}\n\nSender: ${payload.name}\nEmail: ${payload.email}`
       );
       setStatus({
         type: "fallback",
-        message: "Automated API delivery encountered an issue. Click below to open in your mail app:",
+        message: "Automated API delivery encountered an issue. Use instant WhatsApp or Email below:",
         fallbackUrl: `mailto:${developer.email}?subject=${subject}&body=${body}`,
+        whatsappUrl: whatsappQuickUrl,
       });
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -221,12 +246,12 @@ export default function Contact() {
                   Delivers directly to {developer.email} via Vercel Serverless API.
                 </p>
               </div>
-              <span className="rounded-full border border-mint/30 bg-mint/10 px-2.5 py-1 text-[11px] font-bold text-mint light:border-teal-200 light:bg-teal-50 light:text-teal-700">
-                Backend Live
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-mint/30 bg-mint/10 px-2.5 py-1 text-[11px] font-bold text-mint light:border-teal-200 light:bg-teal-50 light:text-teal-700">
+                <FiZap size={12} /> Fast Delivery
               </span>
             </div>
 
-            <form onSubmit={onSubmit} className="mt-6 space-y-4">
+            <form onSubmit={onSubmit} onFocus={warmUpApi} className="mt-6 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Your Name" name="name" placeholder="John Doe" required />
                 <Field label="Your Email" name="email" type="email" placeholder="john@example.com" required />
@@ -255,10 +280,12 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-mint px-6 text-sm font-extrabold text-[#050816] transition hover:bg-white disabled:opacity-60 shadow-glow cursor-pointer light:bg-slate-900 light:text-white light:hover:bg-teal-600"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-mint px-6 text-sm font-extrabold text-[#050816] transition hover:bg-white disabled:opacity-70 shadow-glow cursor-pointer light:bg-slate-900 light:text-white light:hover:bg-teal-600"
               >
                 {loading ? (
-                  <>Sending Message...</>
+                  <>
+                    <FiLoader className="animate-spin" /> Delivering Message...
+                  </>
                 ) : (
                   <>Send Message <FiSend /></>
                 )}
@@ -273,19 +300,38 @@ export default function Contact() {
                       : "border-amber/30 bg-amber/10 text-amber light:border-amber-300 light:bg-amber-50 light:text-amber-900"
                   }`}
                 >
-                  <div className="flex items-center gap-2 font-bold text-sm">
-                    {status.type === "success" ? <FiCheckCircle /> : <FiAlertCircle />}
-                    <span>{status.type === "success" ? "Message Delivered!" : "Notice"}</span>
+                  <div className="flex items-center justify-between gap-2 font-bold text-sm">
+                    <div className="flex items-center gap-2">
+                      {status.type === "success" ? <FiCheckCircle /> : <FiAlertCircle />}
+                      <span>{status.type === "success" ? "Message Delivered!" : "Instant Alternatives"}</span>
+                    </div>
+                    {status.elapsed && (
+                      <span className="rounded-full bg-mint/20 px-2 py-0.5 text-[11px] font-bold text-mint light:bg-teal-100 light:text-teal-800">
+                        {status.elapsed}s
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1">{status.message}</p>
-                  {status.fallbackUrl && (
-                    <a
-                      href={status.fallbackUrl}
-                      className="mt-2 inline-flex items-center gap-2 rounded-lg bg-amber px-3 py-1.5 font-bold text-[#050816] transition hover:bg-white"
-                    >
-                      Open Email App <FiSend size={12} />
-                    </a>
-                  )}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {status.whatsappUrl && (
+                      <a
+                        href={status.whatsappUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-1.5 font-bold text-[#050816] transition hover:brightness-110"
+                      >
+                        <FaWhatsapp size={14} /> Instant WhatsApp
+                      </a>
+                    )}
+                    {status.fallbackUrl && (
+                      <a
+                        href={status.fallbackUrl}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-amber px-3 py-1.5 font-bold text-[#050816] transition hover:bg-white"
+                      >
+                        Open Email App <FiSend size={12} />
+                      </a>
+                    )}
+                  </div>
                 </div>
               )}
             </form>
