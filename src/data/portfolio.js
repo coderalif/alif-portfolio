@@ -290,30 +290,6 @@ export const projects = [
     futurePlans:
       "Incorporate an integrated blog section powered by Markdown / MDX, GitHub activity commit heatmaps, and multi-language support (English & Bengali).",
   },
-  {
-    id: "commerce-api",
-    title: "Commerce API & Store Platform",
-    type: "Full Stack Backend & Web",
-    shortDescription:
-      "Robust REST API and shopping interface for products, carts, orders, and secure payment processing with scalable database structure.",
-    image:
-      "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80",
-    stack: ["Node.js", "Express.js", "MongoDB", "JWT", "Tailwind CSS", "Docker"],
-    live: developer.portfolio,
-    github: developer.github,
-    description:
-      "A scalable e-commerce infrastructure supporting full product catalog management, persistent cart state, order workflows, and role-protected administrator endpoints.",
-    features: [
-      "JWT-authenticated user accounts and bcrypt password encryption",
-      "Order status pipeline (Pending, Shipped, Delivered, Canceled)",
-      "Product search, categorization, and stock inventory tracking",
-      "Protected routes for customer dashboards and store administrators",
-    ],
-    challenges:
-      "Ensuring transactional safety for inventory depletion during simultaneous orders. Handled through database schema atomic updates and robust error-handling middleware.",
-    futurePlans:
-      "Integrate SSLCommerz / bKash payment gateway for local transactions, Redis caching for hot product listings, and email notification webhooks.",
-  },
 ];
 
 // ==============================================================================
