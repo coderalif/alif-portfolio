@@ -10,10 +10,10 @@
  * ==============================================================================
  */
 
-import { motion } from "framer-motion";
 import { FiAward, FiBookOpen, FiCalendar, FiMapPin } from "react-icons/fi";
 import { educationList } from "../data/portfolio.js";
 import SectionHeader from "./SectionHeader.jsx";
+import SpotlightCard from "./SpotlightCard.jsx";
 
 export default function Education() {
   return (
@@ -28,13 +28,13 @@ export default function Education() {
 
         <div className="grid gap-6 md:grid-cols-2">
           {educationList.map((item, index) => (
-            <motion.div
+            <SpotlightCard
               key={item.degree}
-              className="rounded-3xl border border-white/10 bg-[#07101f]/75 p-5 shadow-premium backdrop-blur-xl transition hover:border-mint/30 light:border-slate-200/90 light:bg-white light:shadow-sm hover:light:border-teal-400/50 hover:light:shadow-md sm:p-8"
+              className="group rounded-3xl border border-white/10 bg-[#07101f]/75 p-5 shadow-premium backdrop-blur-xl transition-colors hover:border-mint/30 light:border-slate-200/90 light:bg-white light:shadow-sm hover:light:border-teal-400/50 hover:light:shadow-md sm:p-8"
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
-              transition={{ delay: index * 0.1 }}
+              transition={{ delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
             >
               {/* আইকন ও ক্যালেন্ডার সময়কাল */}
               <div className="flex items-start justify-between gap-4">
@@ -64,7 +64,7 @@ export default function Education() {
                   {item.description}
                 </p>
               </div>
-            </motion.div>
+            </SpotlightCard>
           ))}
         </div>
       </div>

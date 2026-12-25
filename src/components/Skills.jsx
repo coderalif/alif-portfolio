@@ -13,6 +13,7 @@
 import { motion } from "framer-motion";
 import { skillGroups } from "../data/portfolio.js";
 import SectionHeader from "./SectionHeader.jsx";
+import SpotlightCard from "./SpotlightCard.jsx";
 
 export default function Skills() {
   return (
@@ -30,13 +31,13 @@ export default function Skills() {
           {skillGroups.map((group, groupIndex) => {
             const Icon = group.icon;
             return (
-              <motion.article
+              <SpotlightCard
                 key={group.title}
-                className="rounded-3xl border border-white/10 bg-[#07101f]/70 p-5 sm:p-7 shadow-premium backdrop-blur-xl transition hover:border-mint/30 light:border-slate-200/90 light:bg-white light:shadow-sm hover:light:shadow-md hover:light:border-teal-300"
+                className="group rounded-3xl border border-white/10 bg-[#07101f]/70 p-5 sm:p-7 shadow-premium backdrop-blur-xl transition-colors hover:border-mint/30 light:border-slate-200/90 light:bg-white light:shadow-sm hover:light:shadow-md hover:light:border-teal-300"
                 initial={{ opacity: 0, y: 28 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
-                transition={{ delay: groupIndex * 0.08 }}
+                transition={{ delay: groupIndex * 0.08, ease: [0.22, 1, 0.36, 1] }}
               >
                 {/* ক্যাটাগরি হেডার */}
                 <div className="mb-6 flex items-center justify-between">
@@ -70,13 +71,13 @@ export default function Skills() {
                           initial={{ width: 0 }}
                           whileInView={{ width: `${skill.level}%` }}
                           viewport={{ once: true }}
-                          transition={{ duration: 0.9, delay: index * 0.05 }}
+                          transition={{ duration: 0.95, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
                         />
                       </div>
                     </div>
                   ))}
                 </div>
-              </motion.article>
+              </SpotlightCard>
             );
           })}
         </div>

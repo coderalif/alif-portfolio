@@ -11,13 +11,38 @@
  */
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { FiMenu, FiMoon, FiSun, FiX } from "react-icons/fi";
 import { developer, navItems } from "../data/portfolio.js";
 
 export default function Navbar({ isLight, onToggleTheme }) {
   // মোবাইল মেনু খোলা বা বন্ধ রাখার স্টেট
   const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("#home");
+
+  // স্ক্রল পজিশন অনুযায়ী অ্যাক্টিভ নেভ আইটেম ট্র্যাক করা (Sliding Pill Animation)
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.querySelector(item.href))
+      .filter(Boolean);
+
+    if (!sections.length) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target?.id) {
+          setActiveSection(`#${visible.target.id}`);
+        }
+      },
+      { rootMargin: "-35% 0px -45% 0px", threshold: [0.1, 0.3, 0.6] }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
 
   // মোবাইল মেনু ওপেন থাকলে পেজের ব্যাকগ্রাউন্ড স্ক্রলিং লক করা
   useEffect(() => {
@@ -50,17 +75,32 @@ export default function Navbar({ isLight, onToggleTheme }) {
           </span>
         </a>
 
-        {/* ২. ডেক্সটপ মেনু লিংকসমূহ */}
+        {/* ২. ডেক্সটপ মেনু লিংকসমূহ (Sliding Active Pill) */}
         <div className="hidden items-center gap-1 lg:flex">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="rounded-full px-4 py-2 text-sm font-medium text-white/62 transition hover:bg-white/10 hover:text-white light:text-slate-600 light:hover:bg-slate-100 light:hover:text-slate-950"
-            >
-              {item.label}
-            </a>
-          ))}
+          {navItems.map((item) => {
+            const isActive = activeSection === item.href;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setActiveSection(item.href)}
+                className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "text-white light:text-slate-950 font-semibold"
+                    : "text-white/62 hover:text-white light:text-slate-600 light:hover:text-slate-950"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                    className="absolute inset-0 -z-10 rounded-full border border-mint/25 bg-mint/15 light:border-teal-200 light:bg-teal-50"
+                  />
+                )}
+                {item.label}
+              </a>
+            );
+          })}
         </div>
 
         {/* ৩. ডানদিকের অ্যাকশন বাটন (থিম সুইচ, হায়ার মি, মোবাইল টগল) */}
@@ -98,12 +138,15 @@ export default function Navbar({ isLight, onToggleTheme }) {
       </motion.nav>
 
       {/* ৪. মোবাইল মেনু ড্রপডাউন */}
-      {open && (
-        <motion.div
-          className="mx-auto mt-2 max-w-7xl rounded-2xl border border-white/10 bg-[#07101f]/95 p-3 shadow-premium backdrop-blur-2xl light:border-slate-200 light:bg-white"
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="mx-auto mt-2 max-w-7xl rounded-2xl border border-white/10 bg-[#07101f]/95 p-3 shadow-premium backdrop-blur-2xl light:border-slate-200 light:bg-white"
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
           <div className="space-y-1">
             {navItems.map((item) => (
               <a
@@ -125,8 +168,9 @@ export default function Navbar({ isLight, onToggleTheme }) {
               Hire Me
             </a>
           </div>
-        </motion.div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
