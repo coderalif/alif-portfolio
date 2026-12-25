@@ -268,27 +268,28 @@ export const projects = [
       "Add automated CSV export reports, WebSocket-powered live user tracking, and integration with Stripe webhooks for instant revenue synchronization.",
   },
   {
-    id: "developer-portfolio",
-    title: "Developer Portfolio System",
-    type: "Portfolio Website",
+    id: "commerce-api",
+    title: "Commerce API & Store Platform",
+    type: "Full Stack Backend & Web",
     shortDescription:
-      "A high-performance personal portfolio with interactive animations, accessible components, SEO metadata, and responsive showcase flows.",
-    image: "/projects/portfolio.png",
-    stack: ["React.js", "Vite", "Framer Motion", "Tailwind CSS", "React Icons"],
+      "Robust REST API and shopping interface for products, carts, orders, and secure payment processing with scalable database structure.",
+    image:
+      "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80",
+    stack: ["Node.js", "Express.js", "MongoDB", "JWT", "Tailwind CSS", "Docker"],
     live: developer.portfolio,
-    github: "https://github.com/coderalif/alif-portfolio",
+    github: developer.github,
     description:
-      "A modern, responsive portfolio engineered with React and Vite. Features silky smooth entrance animations, dark/light theme switching, and modular architectural components.",
+      "A scalable e-commerce infrastructure supporting full product catalog management, persistent cart state, order workflows, and role-protected administrator endpoints.",
     features: [
-      "Ultra-fast loading speed with Vite build optimization",
-      "Framer Motion interactive cards and modal dialogues",
-      "100% responsive design tested across all screen viewports",
-      "Accessible contact pathways and direct resume download trigger",
+      "JWT-authenticated user accounts and bcrypt password encryption",
+      "Order status pipeline (Pending, Shipped, Delivered, Canceled)",
+      "Product search, categorization, and stock inventory tracking",
+      "Protected routes for customer dashboards and store administrators",
     ],
     challenges:
-      "Balancing complex animations with top-tier mobile performance. Optimized Framer Motion layout animations by utilizing CSS hardware acceleration and reducing unnecessary re-renders.",
+      "Ensuring transactional safety for inventory depletion during simultaneous orders. Handled through database schema atomic updates and robust error-handling middleware.",
     futurePlans:
-      "Incorporate an integrated blog section powered by Markdown / MDX, GitHub activity commit heatmaps, and multi-language support (English & Bengali).",
+      "Integrate SSLCommerz / bKash payment gateway for local transactions, Redis caching for hot product listings, and email notification webhooks.",
   },
 ];
 
