@@ -246,30 +246,6 @@ export const projects = [
       "Add SMS/WhatsApp appointment reminders, staff-specific availability calendars, and automated loyalty discount coupons.",
   },
   {
-    id: "school-diary",
-    title: "School Diary - School Management SaaS",
-    type: "Full Stack Next.js SaaS",
-    shortDescription:
-      "A multi-tenant School Management & Digital Diary SaaS platform with role-protected portals for admins, teachers, accountants, parents, and students.",
-    image:
-      "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "MongoDB", "Mongoose", "Zod"],
-    live: "https://github.com/coderalif/School-Diary",
-    github: "https://github.com/coderalif/School-Diary",
-    description:
-      "School Diary is a multi-tenant School Management & Digital Diary SaaS engineered with Next.js App Router, TypeScript, Zod, and MongoDB Atlas (Mongoose), supporting dedicated portals for Super Admin, Admin, Teacher, Accountant, Parent, and Student roles.",
-    features: [
-      "Six role-protected portals (Super Admin, Admin, Teacher, Accountant, Parent, Student)",
-      "Modular REST APIs for academics, attendance, digital diary, exams, billing, and notices",
-      "Integer-paisa BDT billing, Asia/Dhaka timezone handling, and DD/MM/YYYY localization",
-      "Cached MongoDB Atlas connection pooling with atomic withTransaction() support",
-    ],
-    challenges:
-      "Designing strict multi-tenant data isolation and consistent API error handling across six user roles. Solved with centralized Zod validation, role-shell guards, and a unified HTTP error mapper.",
-    futurePlans:
-      "Add automated parent SMS/push alerts for attendance and fee receipts, downloadable PDF report cards, and live deployment.",
-  },
-  {
     id: "saas-analytics",
     title: "SaaS Analytics Dashboard",
     type: "Full Stack MERN App",
