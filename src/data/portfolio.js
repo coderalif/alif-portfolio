@@ -246,28 +246,28 @@ export const projects = [
       "Add SMS/WhatsApp appointment reminders, staff-specific availability calendars, and automated loyalty discount coupons.",
   },
   {
-    id: "greenbasket",
-    title: "GreenBasket - Smart Grocery Marketplace",
-    type: "Full Stack MERN + Gemini AI",
+    id: "school-diary",
+    title: "School Diary - School Management SaaS",
+    type: "Full Stack Next.js SaaS",
     shortDescription:
-      "An online grocery marketplace & delivery platform featuring a Gemini AI shopping assistant, SSLCommerz checkout, and 3 role-based Recharts dashboards.",
+      "A multi-tenant School Management & Digital Diary SaaS platform with role-protected portals for admins, teachers, accountants, parents, and students.",
     image:
-      "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80",
-    stack: ["React.js", "Node.js", "Express.js", "MongoDB", "Gemini AI", "SSLCommerz", "Recharts"],
-    live: "https://greenbasket-client-o1.vercel.app",
-    github: "https://github.com/coderalif/greenbasket-client",
+      "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "MongoDB", "Mongoose", "Zod"],
+    live: "https://github.com/coderalif/School-Diary",
+    github: "https://github.com/coderalif/School-Diary",
     description:
-      "GreenBasket connects customers with local grocery stores through a full-stack marketplace featuring debounced catalog search, multi-role dashboards (Customer, Store Manager, Admin), SSLCommerz & COD checkout, and an integrated Google Gemini AI grocery assistant.",
+      "School Diary is a multi-tenant School Management & Digital Diary SaaS engineered with Next.js App Router, TypeScript, Zod, and MongoDB Atlas (Mongoose), supporting dedicated portals for Super Admin, Admin, Teacher, Accountant, Parent, and Student roles.",
     features: [
-      "Google Gemini AI shopping assistant recommending in-stock catalog items and meal bundles",
-      "Three role-specific dashboards with Recharts analytics for Customers, Store Managers, and Admins",
-      "2-step checkout supporting SSLCommerz online payments and Cash on Delivery with order tracking",
-      "JWT + Firebase Google authentication with reload-safe protected routes and ImgBB image uploads",
+      "Six role-protected portals (Super Admin, Admin, Teacher, Accountant, Parent, Student)",
+      "Modular REST APIs for academics, attendance, digital diary, exams, billing, and notices",
+      "Integer-paisa BDT billing, Asia/Dhaka timezone handling, and DD/MM/YYYY localization",
+      "Cached MongoDB Atlas connection pooling with atomic withTransaction() support",
     ],
     challenges:
-      "Isolating store manager inventory scopes while keeping catalog filtering fast. Solved with server-backed pagination, debounced search, and strict role-based API middleware.",
+      "Designing strict multi-tenant data isolation and consistent API error handling across six user roles. Solved with centralized Zod validation, role-shell guards, and a unified HTTP error mapper.",
     futurePlans:
-      "Add real-time delivery rider GPS tracking via WebSockets, scheduled recurring grocery baskets, and automated low-stock alerts.",
+      "Add automated parent SMS/push alerts for attendance and fee receipts, downloadable PDF report cards, and live deployment.",
   },
   {
     id: "saas-analytics",
