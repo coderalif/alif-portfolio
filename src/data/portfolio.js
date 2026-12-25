@@ -198,37 +198,12 @@ export const experienceList = [
 // প্রতিটি প্রজেক্টে কার্ড ও "View Details" মোডালের সব প্রয়োজনীয় ডাটা রাখা আছে:
 export const projects = [
   {
-    id: "studiospace",
-    title: "StudioSpace - Creative Studio Booking",
-    type: "Full Stack Next.js App",
-    shortDescription:
-      "A modern creative space discovery and booking platform allowing creators to find, explore, and reserve sound stages, photo studios, and music suites.",
-    image:
-      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80",
-    stack: ["Next.js", "React.js", "Tailwind CSS", "Node.js", "Lucide Icons", "Vercel"],
-    live: "https://studiospace-pearl.vercel.app/",
-    github: "https://github.com/coderalif",
-    description:
-      "StudioSpace is a dedicated booking and management ecosystem for creative studios. Built with Next.js, it empowers photographers, musicians, and filmmakers to discover distinctive production spaces with real-time category filtering and intuitive reservation flows.",
-    features: [
-      "Dynamic studio discovery across Photo Studios, Sound Stages, Music Suites, and Art Workshops",
-      "Interactive studio detail pages with pricing, amenities, and booking calendar",
-      "Studio listing management dashboard for hosts and creative creators",
-      "Mobile-optimized responsive layouts with dark and light aesthetic modes",
-    ],
-    challenges:
-      "Structuring multi-category dynamic filters and smooth server-rendered routes without layout shift. Solved by leveraging Next.js App Router streaming, caching layers, and responsive UI components.",
-    futurePlans:
-      "Incorporate integrated online payment checkout (Stripe / Local MFS), real-time chat between hosts and creators, and interactive 360-degree virtual studio tours.",
-  },
-  {
     id: "salonbook",
     title: "SalonBook - Salon Appointment Platform",
     type: "Full Stack Next.js & Stripe",
     shortDescription:
       "A role-based salon appointment booking platform with conflict-free time-slot scheduling, Stripe Checkout webhooks, and an admin revenue dashboard.",
-    image:
-      "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80",
+    image: "/projects/salonbook.png",
     stack: ["Next.js", "TypeScript", "Node.js", "Express.js", "MongoDB", "Stripe", "JWT"],
     live: "https://salonbooks.vercel.app",
     github: "https://github.com/coderalif/-SalonBook",
@@ -244,6 +219,29 @@ export const projects = [
       "Preventing double-booking race conditions and securely verifying asynchronous Stripe payment states. Solved using server-side slot conflict checks and signature-verified Stripe webhooks.",
     futurePlans:
       "Add SMS/WhatsApp appointment reminders, staff-specific availability calendars, and automated loyalty discount coupons.",
+  },
+  {
+    id: "studiospace",
+    title: "StudioSpace - Creative Studio Booking",
+    type: "Full Stack Next.js App",
+    shortDescription:
+      "A modern creative space discovery and booking platform allowing creators to find, explore, and reserve sound stages, photo studios, and music suites.",
+    image: "/projects/studiospace.png",
+    stack: ["Next.js", "React.js", "Tailwind CSS", "Node.js", "Lucide Icons", "Vercel"],
+    live: "https://studiospace-pearl.vercel.app/",
+    github: "https://github.com/coderalif/studiospace",
+    description:
+      "StudioSpace is a dedicated booking and management ecosystem for creative studios. Built with Next.js, it empowers photographers, musicians, and filmmakers to discover distinctive production spaces with real-time category filtering and intuitive reservation flows.",
+    features: [
+      "Dynamic studio discovery across Photo Studios, Sound Stages, Music Suites, and Art Workshops",
+      "Interactive studio detail pages with pricing, amenities, and booking calendar",
+      "Studio listing management dashboard for hosts and creative creators",
+      "Mobile-optimized responsive layouts with dark and light aesthetic modes",
+    ],
+    challenges:
+      "Structuring multi-category dynamic filters and smooth server-rendered routes without layout shift. Solved by leveraging Next.js App Router streaming, caching layers, and responsive UI components.",
+    futurePlans:
+      "Incorporate integrated online payment checkout (Stripe / Local MFS), real-time chat between hosts and creators, and interactive 360-degree virtual studio tours.",
   },
   {
     id: "saas-analytics",
@@ -275,8 +273,7 @@ export const projects = [
     type: "Portfolio Website",
     shortDescription:
       "A high-performance personal portfolio with interactive animations, accessible components, SEO metadata, and responsive showcase flows.",
-    image:
-      "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80",
+    image: "/projects/portfolio.png",
     stack: ["React.js", "Vite", "Framer Motion", "Tailwind CSS", "React Icons"],
     live: developer.portfolio,
     github: "https://github.com/coderalif/alif-portfolio",
