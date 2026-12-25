@@ -39,6 +39,7 @@ import Hero from "./components/Hero.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Projects from "./components/Projects.jsx";
 import Skills from "./components/Skills.jsx";
+import TechMarquee from "./components/TechMarquee.jsx";
 import { developer } from "./data/portfolio.js";
 
 // ফুটারের জন্য সোশ্যাল লিংক কনফিগারেশন
@@ -119,6 +120,7 @@ export default function App() {
         {/* প্রধান সেকশনসমূহ */}
         <main>
           <Hero />
+          <TechMarquee />
           <About />
           <Skills />
           <Experience />

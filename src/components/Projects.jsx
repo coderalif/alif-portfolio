@@ -31,6 +31,7 @@ import {
 } from "react-icons/fi";
 import { projects } from "../data/portfolio.js";
 import SectionHeader from "./SectionHeader.jsx";
+import SpotlightCard from "./SpotlightCard.jsx";
 
 export default function Projects() {
   // বর্তমানে কোন প্রজেক্টের ডিটেইলস মোডাল ওপেন আছে তা ট্র‍্যাক করা
@@ -69,9 +70,9 @@ export default function Projects() {
         {/* ========================================================= */}
         <div className="grid gap-7 md:grid-cols-2">
           {projects.map((project, index) => (
-            <motion.article
+            <SpotlightCard
               key={project.id}
-              className="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.05] shadow-premium backdrop-blur-xl transition hover:-translate-y-2 hover:border-mint/40 light:border-slate-200/90 light:bg-white light:shadow-sm hover:light:shadow-xl hover:light:border-teal-400/50"
+              className="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.05] shadow-premium backdrop-blur-xl transition-colors hover:border-mint/40 light:border-slate-200/90 light:bg-white light:shadow-sm hover:light:shadow-xl hover:light:border-teal-400/50"
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
@@ -145,7 +146,7 @@ export default function Projects() {
                   </a>
                 </div>
               </div>
-            </motion.article>
+            </SpotlightCard>
           ))}
         </div>
 
