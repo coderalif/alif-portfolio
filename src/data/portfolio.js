@@ -222,6 +222,54 @@ export const projects = [
       "Incorporate integrated online payment checkout (Stripe / Local MFS), real-time chat between hosts and creators, and interactive 360-degree virtual studio tours.",
   },
   {
+    id: "salonbook",
+    title: "SalonBook - Salon Appointment Platform",
+    type: "Full Stack Next.js & Stripe",
+    shortDescription:
+      "A role-based salon appointment booking platform with conflict-free time-slot scheduling, Stripe Checkout webhooks, and an admin revenue dashboard.",
+    image:
+      "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80",
+    stack: ["Next.js", "TypeScript", "Node.js", "Express.js", "MongoDB", "Stripe", "JWT"],
+    live: "https://salonbooks.vercel.app",
+    github: "https://github.com/coderalif/-SalonBook",
+    description:
+      "SalonBook is a full-stack salon appointment booking platform enabling customers to browse services, book conflict-free slots, and pay securely online via Stripe Checkout, while admins manage services, appointments, and customer accounts.",
+    features: [
+      "Conflict-free appointment scheduling with duplicate time-slot prevention",
+      "Stripe Checkout integration with verified webhook to mark appointments as paid",
+      "JWT authentication, bcrypt password hashing, Google Sign-In, and role-based access",
+      "Admin dashboard for service CRUD, booking confirmation/cancellation, and revenue analytics",
+    ],
+    challenges:
+      "Preventing double-booking race conditions and securely verifying asynchronous Stripe payment states. Solved using server-side slot conflict checks and signature-verified Stripe webhooks.",
+    futurePlans:
+      "Add SMS/WhatsApp appointment reminders, staff-specific availability calendars, and automated loyalty discount coupons.",
+  },
+  {
+    id: "greenbasket",
+    title: "GreenBasket - Smart Grocery Marketplace",
+    type: "Full Stack MERN + Gemini AI",
+    shortDescription:
+      "An online grocery marketplace & delivery platform featuring a Gemini AI shopping assistant, SSLCommerz checkout, and 3 role-based Recharts dashboards.",
+    image:
+      "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80",
+    stack: ["React.js", "Node.js", "Express.js", "MongoDB", "Gemini AI", "SSLCommerz", "Recharts"],
+    live: "https://greenbasket-client-o1.vercel.app",
+    github: "https://github.com/coderalif/greenbasket-client",
+    description:
+      "GreenBasket connects customers with local grocery stores through a full-stack marketplace featuring debounced catalog search, multi-role dashboards (Customer, Store Manager, Admin), SSLCommerz & COD checkout, and an integrated Google Gemini AI grocery assistant.",
+    features: [
+      "Google Gemini AI shopping assistant recommending in-stock catalog items and meal bundles",
+      "Three role-specific dashboards with Recharts analytics for Customers, Store Managers, and Admins",
+      "2-step checkout supporting SSLCommerz online payments and Cash on Delivery with order tracking",
+      "JWT + Firebase Google authentication with reload-safe protected routes and ImgBB image uploads",
+    ],
+    challenges:
+      "Isolating store manager inventory scopes while keeping catalog filtering fast. Solved with server-backed pagination, debounced search, and strict role-based API middleware.",
+    futurePlans:
+      "Add real-time delivery rider GPS tracking via WebSockets, scheduled recurring grocery baskets, and automated low-stock alerts.",
+  },
+  {
     id: "saas-analytics",
     title: "SaaS Analytics Dashboard",
     type: "Full Stack MERN App",
