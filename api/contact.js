@@ -1,19 +1,60 @@
 /**
  * ==============================================================================
- * 🚀 VERCEL SERVERLESS FUNCTION: FAST CONTACT API
+ * 🚀 VERCEL SERVERLESS FUNCTION: FAST & HARDENED CONTACT API
  * ==============================================================================
  * ফাইল লোকেশন: api/contact.js
  * কাজ:
- *  ১. GET রিকোয়েস্টে লাইটওয়েট ওয়ার্ম-আপ রেসপন্স (Cold Start কমানোর জন্য)
- *  ২. POST রিকোয়েস্টে ডাটা ভ্যালিডেশন ও ইনপুট স্যানিটাইজেশন
- *  ৩. MongoDB Atlas সেভ, Gmail SMTP / Resend API, এবং Telegram নোটিফিকেশন
- *     একসাথে Parallel-এ চালানো যাতে ডেলিভারি সর্বোচ্চ দ্রুত হয়
+ *  ১. অরিজিন-ভিত্তিক CORS ও ইন-মেমোরি রেট-লিমিটিং (429 + Retry-After)
+ *  ২. হানিপট বট-ফিল্টার ও স্ট্রিক্ট পেলোড লেন্থ ভ্যালিডেশন (400)
+ *  ৩. GET রিকোয়েস্টে লাইটওয়েট ওয়ার্ম-আপ রেসপন্স (Zero Cold Start)
+ *  ৪. MongoDB Atlas, Gmail SMTP / Resend API, এবং Telegram নোটিফিকেশন
+ *     একসাথে Parallel-এ চালানো
  * ==============================================================================
  */
 
-// ওয়ার্ম ইনভোকেশনে কানেকশন পুনঃব্যবহারের জন্য ক্যাশ (Warm Connection Reuse)
+// ওয়ার্ম ইনভোকেশনে কানেকশন ও রেট-লিমিট পুনঃব্যবহারের জন্য ক্যাশ
 let cachedMongoClientPromise = null;
 let cachedTransporter = null;
+const rateLimitStore = new Map();
+
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // ১০ মিনিট
+const RATE_LIMIT_MAX_REQUESTS = 5; // প্রতি IP-তে সর্বোচ্চ ৫টি রিকোয়েস্ট
+
+const ALLOWED_ORIGINS = new Set([
+  "https://alif-portfolio-two.vercel.app",
+  "http://localhost:5173",
+  "http://localhost:4173",
+  "http://127.0.0.1:5173",
+]);
+
+function getClientIp(req) {
+  const forwarded = req.headers?.["x-forwarded-for"];
+  if (typeof forwarded === "string" && forwarded.length > 0) {
+    return forwarded.split(",")[0].trim();
+  }
+  return req.socket?.remoteAddress || "unknown";
+}
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  // পুরনো এন্ট্রি পরিষ্কার রাখা যাতে মেমোরি লিক না হয়
+  if (rateLimitStore.size > 500) {
+    for (const [key, entry] of rateLimitStore.entries()) {
+      if (now > entry.resetAt) rateLimitStore.delete(key);
+    }
+  }
+  const existing = rateLimitStore.get(ip);
+  if (!existing || now > existing.resetAt) {
+    rateLimitStore.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return { allowed: true, retryAfterSec: 0 };
+  }
+  if (existing.count >= RATE_LIMIT_MAX_REQUESTS) {
+    const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
+    return { allowed: false, retryAfterSec };
+  }
+  existing.count += 1;
+  return { allowed: true, retryAfterSec: 0 };
+}
 
 function escapeHtml(str = "") {
   return String(str)
@@ -62,9 +103,12 @@ async function getMailTransporter() {
 }
 
 export default async function handler(req, res) {
-  // ১. CORS হেডার সেট করা
-  res.setHeader("Access-Control-Allow-Credentials", true);
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  // ১. অরিজিন-ভিত্তিক CORS হেডার সেট করা
+  const origin = req.headers?.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
   res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS,POST");
   res.setHeader(
     "Access-Control-Allow-Headers",
@@ -87,8 +131,27 @@ export default async function handler(req, res) {
     });
   }
 
+  // ২. রেট-লিমিট চেক (ডিবি বা ইমেইল কলের আগেই 429 রিটার্ন)
+  const clientIp = getClientIp(req);
+  const rateCheck = checkRateLimit(clientIp);
+  if (!rateCheck.allowed) {
+    res.setHeader("Retry-After", String(rateCheck.retryAfterSec));
+    return res.status(429).json({
+      success: false,
+      message: "Too many messages sent. Please wait a few minutes or contact via WhatsApp.",
+    });
+  }
+
   try {
-    const { name, email, subject, message } = req.body || {};
+    const { name, email, subject, message, website } = req.body || {};
+
+    // ৩. হানিপট বট ট্র‍্যাপ: মানুষ এই হিডেন ফিল্ড পূরণ করবে না, বট করলে চুপচাপ ব্লক
+    if (website && String(website).trim().length > 0) {
+      return res.status(200).json({
+        success: true,
+        message: "Thank you! Your message has been received.",
+      });
+    }
 
     const cleanName = String(name || "").trim();
     const cleanEmail = String(email || "").trim();
@@ -99,6 +162,19 @@ export default async function handler(req, res) {
       return res.status(400).json({
         success: false,
         message: "Name, email, and message are required fields.",
+      });
+    }
+
+    // ৪. পেলোড দৈর্ঘ্য সীমা (Abuse & Cost Spike প্রতিরোধ)
+    if (
+      cleanName.length > 100 ||
+      cleanEmail.length > 160 ||
+      cleanSubject.length > 200 ||
+      cleanMessage.length > 3000
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Input exceeds maximum allowed character length.",
       });
     }
 
@@ -142,11 +218,10 @@ export default async function handler(req, res) {
       </div>
     `;
 
-    // ২. সব ডেলিভারি টাস্ক একসাথে Parallel-এ চালানো (Fast Delivery)
+    // ৫. সব ডেলিভারি টাস্ক একসাথে Parallel-এ চালানো
     const tasks = [];
     const taskNames = [];
 
-    // Task A: MongoDB Atlas Storage
     if (process.env.MONGODB_URI) {
       taskNames.push("db");
       tasks.push(
@@ -158,7 +233,7 @@ export default async function handler(req, res) {
             email: cleanEmail,
             subject: cleanSubject,
             message: cleanMessage,
-            ip: req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "Unknown",
+            ip: clientIp,
             createdAt: new Date(),
           });
           return true;
@@ -166,7 +241,6 @@ export default async function handler(req, res) {
       );
     }
 
-    // Task B: Resend HTTP API (সর্বোচ্চ দ্রুত ইমেইল ডেলিভারি ~200ms, যদি RESEND_API_KEY সেট থাকে)
     if (process.env.RESEND_API_KEY) {
       taskNames.push("resend");
       tasks.push(
@@ -190,7 +264,6 @@ export default async function handler(req, res) {
       );
     }
 
-    // Task C: Gmail SMTP (Nodemailer Pooled Transporter)
     if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
       taskNames.push("smtp");
       tasks.push(
@@ -209,7 +282,6 @@ export default async function handler(req, res) {
       );
     }
 
-    // Task D: Telegram Instant Alert (যদি TELEGRAM_BOT_TOKEN ও TELEGRAM_CHAT_ID সেট থাকে)
     if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
       taskNames.push("telegram");
       const tgText = `📩 *New Portfolio Message*\n\n*Name:* ${cleanName}\n*Email:* ${cleanEmail}\n*Subject:* ${cleanSubject}\n\n*Message:*\n${cleanMessage}`;
@@ -270,7 +342,6 @@ export default async function handler(req, res) {
     return res.status(500).json({
       success: false,
       message: "Unable to deliver message automatically right now. Please reach out via WhatsApp or Email.",
-      error: error.message,
     });
   }
 }

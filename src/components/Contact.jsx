@@ -105,6 +105,7 @@ export default function Contact() {
       email: String(formData.get("email") || "").trim(),
       subject: String(formData.get("subject") || "").trim(),
       message: String(formData.get("message") || "").trim(),
+      website: String(formData.get("website") || "").trim(),
     };
 
     const whatsappText = encodeURIComponent(
@@ -252,25 +253,40 @@ export default function Contact() {
             </div>
 
             <form onSubmit={onSubmit} onFocus={warmUpApi} className="mt-6 space-y-4">
+              {/* বট প্রতিরোধী হানিপট ফিল্ড (ইউজারের জন্য অদৃশ্য) */}
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Your Name" name="name" placeholder="John Doe" required />
-                <Field label="Your Email" name="email" type="email" placeholder="john@example.com" required />
+                <Field label="Your Name" name="name" autoComplete="name" maxLength={100} placeholder="John Doe" required />
+                <Field label="Your Email" name="email" type="email" autoComplete="email" maxLength={160} placeholder="john@example.com" required />
               </div>
 
               <Field
                 label="Subject"
                 name="subject"
+                maxLength={200}
                 placeholder="Project Inquiry / Job Opportunity"
                 required
               />
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-[0.16em] text-white/55 light:text-slate-500">
+                <label
+                  htmlFor="contact-message"
+                  className="block text-xs font-bold uppercase tracking-[0.16em] text-white/55 light:text-slate-500"
+                >
                   Message
                 </label>
                 <textarea
+                  id="contact-message"
                   name="message"
                   required
+                  maxLength={3000}
                   rows={4}
                   placeholder="Tell me about your project goals, scope, and timeline..."
                   className="mt-2 w-full rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-white outline-none transition focus:border-mint/60 light:border-slate-200 light:bg-slate-50/80 light:text-slate-900 light:focus:bg-white light:focus:border-teal-500"
@@ -294,6 +310,8 @@ export default function Contact() {
               {/* সাবমিশন স্টেটাস মেসেজ */}
               {status && (
                 <div
+                  role="status"
+                  aria-live="polite"
                   className={`mt-4 rounded-2xl border p-4 text-xs leading-6 ${
                     status.type === "success"
                       ? "border-mint/30 bg-mint/10 text-mint light:border-teal-300 light:bg-teal-50 light:text-teal-900"
@@ -342,17 +360,24 @@ export default function Contact() {
   );
 }
 
-// ইনপুট ফিল্ড সাব-কম্পোনেন্ট
-function Field({ label, name, type = "text", placeholder, required = false }) {
+// ইনপুট ফিল্ড সাব-কম্পোনেন্ট (WCAG 2.2 AA লেবেল অ্যাসোসিয়েশনসহ)
+function Field({ label, name, type = "text", placeholder, required = false, autoComplete, maxLength }) {
+  const inputId = `contact-${name}`;
   return (
     <div>
-      <label className="block text-xs font-bold uppercase tracking-[0.16em] text-white/55 light:text-slate-500">
+      <label
+        htmlFor={inputId}
+        className="block text-xs font-bold uppercase tracking-[0.16em] text-white/55 light:text-slate-500"
+      >
         {label}
       </label>
       <input
+        id={inputId}
         type={type}
         name={name}
         required={required}
+        autoComplete={autoComplete}
+        maxLength={maxLength}
         placeholder={placeholder}
         className="mt-2 h-12 w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm text-white outline-none transition focus:border-mint/60 light:border-slate-200 light:bg-slate-50 light:text-slate-900 light:focus:bg-white light:focus:border-teal-500"
       />

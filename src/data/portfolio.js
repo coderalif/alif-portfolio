@@ -13,10 +13,8 @@
 import {
   FiActivity,
   FiBookOpen,
-  FiBriefcase,
   FiCamera,
   FiCode,
-  FiCompass,
   FiCpu,
   FiDatabase,
   FiGithub,
