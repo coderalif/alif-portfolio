@@ -167,17 +167,17 @@ export default function Projects() {
 
               {/* মোডাল কন্টেইনার */}
               <motion.div
-                className="relative my-6 max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/15 bg-[#0b1324] p-5 sm:p-8 shadow-2xl backdrop-blur-2xl light:border-slate-200 light:bg-white"
+                className="relative my-6 max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/15 bg-[#0b1324] p-5 sm:p-8 shadow-2xl backdrop-blur-2xl light:border-slate-200 light:bg-white"
                 initial={{ opacity: 0, scale: 0.92, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.92, y: 20 }}
                 transition={{ duration: 0.25 }}
               >
-                {/* ক্লোজ বাটন */}
+                {/* ক্লোজ বাটন (44x44px টাচ টার্গেট) */}
                 <button
                   type="button"
                   onClick={() => setSelectedProject(null)}
-                  className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white hover:text-black light:border-slate-300 light:bg-slate-100 light:text-slate-800"
+                  className="absolute right-4 top-4 sm:right-5 sm:top-5 grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white hover:text-black light:border-slate-300 light:bg-slate-100 light:text-slate-800"
                   aria-label="Close modal"
                 >
                   <FiX size={20} />

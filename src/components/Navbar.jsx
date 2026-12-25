@@ -105,13 +105,13 @@ export default function Navbar({ isLight, onToggleTheme }) {
 
         {/* ৩. ডানদিকের অ্যাকশন বাটন (থিম সুইচ, হায়ার মি, মোবাইল টগল) */}
         <div className="flex items-center gap-2">
-          {/* থিম পরিবর্তন বাটন */}
+          {/* থিম পরিবর্তন বাটন (44x44px টাচ টার্গেট) */}
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label="Toggle theme"
             title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition hover:border-amber/40 hover:text-amber light:border-slate-200 light:bg-white light:text-slate-700"
+            className="grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition hover:border-amber/40 hover:text-amber light:border-slate-200 light:bg-white light:text-slate-700"
           >
             {isLight ? <FiMoon /> : <FiSun />}
           </button>
@@ -124,13 +124,13 @@ export default function Navbar({ isLight, onToggleTheme }) {
             Hire Me
           </a>
 
-          {/* মোবাইল মেনু টগল বাটন */}
+          {/* মোবাইল মেনু টগল বাটন (44x44px টাচ টার্গেট) */}
           <button
             type="button"
             aria-label="Toggle menu"
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white lg:hidden light:border-slate-200 light:bg-white light:text-slate-900"
+            className="grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white lg:hidden light:border-slate-200 light:bg-white light:text-slate-900"
           >
             {open ? <FiX /> : <FiMenu />}
           </button>
@@ -141,7 +141,7 @@ export default function Navbar({ isLight, onToggleTheme }) {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="mx-auto mt-2 max-w-7xl rounded-2xl border border-white/10 bg-[#07101f]/95 p-3 shadow-premium backdrop-blur-2xl light:border-slate-200 light:bg-white"
+            className="mx-auto mt-2 max-h-[calc(100dvh-5.5rem)] max-w-7xl overflow-y-auto rounded-2xl border border-white/10 bg-[#07101f]/95 p-3 shadow-premium backdrop-blur-2xl light:border-slate-200 light:bg-white"
             initial={{ opacity: 0, y: -10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}

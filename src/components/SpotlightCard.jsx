@@ -25,6 +25,9 @@ export default function SpotlightCard({
   const rotateY = useSpring(useMotionValue(0), { stiffness: 220, damping: 24 });
 
   const handleMouseMove = (event) => {
+    if (typeof window !== "undefined" && !window.matchMedia("(pointer: fine)").matches) {
+      return;
+    }
     const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;

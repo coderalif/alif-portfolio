@@ -84,7 +84,7 @@ export default function Hero() {
   }, [deleting, phraseIndex, phrases, text]);
 
   return (
-    <section id="home" className="relative z-10 flex min-h-screen items-center px-4 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-32 lg:px-12">
+    <section id="home" className="relative z-10 flex min-h-[100dvh] items-center px-4 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-32 lg:px-12">
       <div className="mx-auto grid max-w-7xl items-center gap-10 sm:gap-12 lg:grid-cols-[1.1fr_.9fr]">
         
         {/* ========================================================= */}
